@@ -53,6 +53,7 @@ const createProduct = async (data, files, userId) => {
 
   return await Product.create({
     ...data,
+    stock: data.stock || 0, // Default to 0 if not provided
     description: geminiResponse,
     createdBy: userId,
     imageUrls: uploadedFiles?.map((item) => item?.url),

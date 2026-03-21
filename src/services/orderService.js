@@ -3,6 +3,7 @@ import {
   ORDER_STATUS_PENDING,
 } from "../constants/orderStatus.js";
 import Order from "../models/Order.js";
+import Product from "../models/Product.js";
 import payViaKhalti from "../utils/khalti.js";
 import paymentService from "./paymentService.js";
 
@@ -45,6 +46,30 @@ const getOrderById = async (id) => {
 };
 
 const createOrder = async (data) => {
+  // Check stock availability and decrement
+  for (const item of data.orderItems) {
+    const product = await Product.findById(item.product);
+    if (!product) {
+      throw {
+        statusCode: 404,
+        message: `Product ${item.product} not found.`,
+      };
+    }
+    if (product.stock < item.quantity) {
+      throw {
+        statusCode: 400,
+        message: `Insufficient stock for product ${product.name}. Available: ${product.stock}, Requested: ${item.quantity}`,
+      };
+    }
+  }
+
+  // Decrement stock
+  for (const item of data.orderItems) {
+    await Product.findByIdAndUpdate(item.product, {
+      $inc: { stock: -item.quantity }
+    });
+  }
+
   data.orderNumber = crypto.randomUUID();
 
   return await Order.create(data);
