@@ -539,6 +539,8 @@ import Order from "../models/Order.js"; // add this at the top
 // import Product from "../models/Product.js";
 // import Order from "../models/Order.js";
 import { ORDER_STATUS_DELIVERED } from "../constants/orderStatus.js";
+import collaborativeFiltering from "../services/collaborativeFiltering.js";
+import apriori from "../services/apriori.js";
 const rateProduct = async (req, res) => {
   try {
     const productId = req.params.id;
@@ -623,4 +625,58 @@ export {
   rateProduct,
   searchProductsByName,
   searchProducts,
+  getRecommendedProducts,
+  getProductAssociations,
+};
+
+// Collaborative Filtering: Get recommended products for current user
+const getRecommendedProducts = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+
+    const limit = parseInt(req.query.limit) || 5;
+    const recommendations = await collaborativeFiltering.getRecommendations(
+      userId,
+      limit
+    );
+
+    res.json({
+      success: true,
+      algorithm: "User-Based Collaborative Filtering",
+      data: recommendations,
+    });
+  } catch (error) {
+    console.error("Error getting recommendations:", error);
+    res.status(500).json({ error: "Failed to generate recommendations" });
+  }
+};
+
+// Apriori: Get frequently bought together products
+const getProductAssociations = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const limit = parseInt(req.query.limit) || 5;
+
+    if (!productId) {
+      return res.status(400).json({ error: "Product ID is required" });
+    }
+
+    const associatedProducts = await apriori.getFrequentlyBoughtTogether(
+      productId,
+      limit
+    );
+
+    res.json({
+      success: true,
+      algorithm: "Apriori - Market Basket Analysis",
+      productId,
+      data: associatedProducts,
+    });
+  } catch (error) {
+    console.error("Error getting product associations:", error);
+    res.status(500).json({ error: "Failed to get associated products" });
+  }
 };

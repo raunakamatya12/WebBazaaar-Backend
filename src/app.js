@@ -13,6 +13,7 @@ import productRoutes from "./routes/productRoute.js";
 import userRoutes from "./routes/userRoute.js";
 import viewRoutes from "./routes/viewRoute.js";
 import commentRoute from "./routes/commentRoute.js";
+import chatRoute from "./routes/chatRoute.js";
 
 dotenv.config();
 
@@ -58,7 +59,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 
 app.set("view engine", "hbs");
 
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 5001;
 app.get("/", (req, res) => {
   res.json({
     name: "Ecommerce",
@@ -74,6 +75,7 @@ app.use("/api/users", upload.single("image"), userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/comments", commentRoute);
+app.use("/api/chat", chatRoute);
 
 app.listen(port, () => {
   console.log(`Server started at port ${port}...`);

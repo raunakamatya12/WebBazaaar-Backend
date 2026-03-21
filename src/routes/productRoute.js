@@ -13,6 +13,8 @@ import {
   rateProduct,
   getPopularProducts,
   searchProductsByName,
+  getRecommendedProducts,
+  getProductAssociations,
 } from "../controllers/productController.js";
 import auth from "../middlewares/auth.js";
 import roleBasedAuth from "../middlewares/roleBasedAuth.js";
@@ -25,8 +27,10 @@ const router = express.Router();
 
 // Search and suggestions routes - these should come BEFORE specific routes like /:id
 router.get("/search", searchProductsByName);
-// GET /api/products/:id/can-rate
-// GET /api/products/:id/can-rate
+
+// Algorithm routes - MUST come before /:id routes
+router.get("/recommendations/for-me", auth, getRecommendedProducts);
+router.get("/:productId/associations", getProductAssociations);
 
 // router.get("/search", searchProducts);
 // backend/routes/productRoutes.js

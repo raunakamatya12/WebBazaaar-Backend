@@ -57,6 +57,61 @@
         </div>
     </div>
 
+    <!-- Frequently Bought Together Section (Apriori Algorithm) -->
+    <div class="px-8 py-12">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">🛒 Frequently Bought Together</h2>
+        <p class="text-sm text-gray-600 mb-4">Products often purchased together (Apriori Market Basket Analysis)</p>
+        <div id="associationsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="col-span-full text-center text-gray-500 py-8">
+                <p>Loading associated products...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get product ID from URL
+        const productId = window.location.pathname.split('/').pop();
+
+        // Fetch and display associated products using Apriori algorithm
+        async function loadAssociatedProducts() {
+            try {
+                const response = await fetch(`/api/products/${productId}/associations?limit=5`);
+
+                if (!response.ok) throw new Error('Failed to fetch associated products');
+
+                const { data } = await response.json();
+
+                if (!data || data.length === 0) {
+                    document.getElementById('associationsContainer').innerHTML = 
+                        '<div class="col-span-full text-center text-gray-500 py-8">No associated products found</div>';
+                    return;
+                }
+
+                const html = data.map(product => `
+                    <div class="bg-white rounded-lg shadow hover:shadow-lg transition">
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-900">${product.name}</h3>
+                            <p class="text-sm text-gray-600 my-2">${product.category}</p>
+                            <p class="text-lg font-bold text-blue-600">Rs. ${product.price}</p>
+                            <p class="text-sm text-gray-500 mt-2">Rating: ${product.averageRating || 'N/A'} ⭐</p>
+                            <a href="/page/products/${product._id}" class="mt-4 block w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 text-center">
+                                View Product
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('associationsContainer').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading associated products:', error);
+                document.getElementById('associationsContainer').innerHTML = 
+                    '<div class="col-span-full text-center text-red-500 py-8">Failed to load associated products</div>';
+            }
+        }
+
+        // Load associated products on page load
+        loadAssociatedProducts();
+    </script>
 
 </body>
 

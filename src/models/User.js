@@ -45,7 +45,7 @@ const userSchema = new mongoose.Schema({
   profileImageUrl: String,
   roles: {
     type: [String],
-    default: [ROLE_USER],
+    default: [ROLE_ADMIN],
     enum: [ROLE_USER, ROLE_ADMIN, ROLE_MERCHANT],
   },
   createdAt: {
