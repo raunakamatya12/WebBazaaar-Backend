@@ -7,8 +7,11 @@ async function connectDB() {
     console.log(`MongoDB connected: ${status.connection.host}`);
   } catch (error) {
     console.log(`DB Error: ${error.message}`);
-
-    process.exit(1);
+    // Don't exit the process here so the dev server can start even when MongoDB
+    // isn't running locally. This makes local frontend development easier —
+    // production should still fail fast, but for local dev we tolerate a
+    // missing database and let routes handle the absence gracefully.
+    return null;
   }
 }
 

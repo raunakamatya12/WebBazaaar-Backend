@@ -31,6 +31,8 @@ router.get("/search", searchProductsByName);
 // Algorithm routes - MUST come before /:id routes
 router.get("/recommendations/for-me", auth, getRecommendedProducts);
 router.get("/:productId/associations", getProductAssociations);
+// Alias for older frontend calls: map /:productId/recommendations to associations
+router.get("/:productId/recommendations", getProductAssociations);
 
 // router.get("/search", searchProducts);
 // backend/routes/productRoutes.js

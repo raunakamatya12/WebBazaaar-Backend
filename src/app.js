@@ -23,7 +23,7 @@ const allowedOrigins = [
   "https://frontend-last-blue.vercel.app",
 ];
 
-connectDB();
+connectDB();d 
 connectCloudinary();
 
 const upload = multer({
