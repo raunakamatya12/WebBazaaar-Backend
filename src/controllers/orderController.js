@@ -129,6 +129,21 @@ const checkoutOrder = async (req, res) => {
   }
 };
 
+const checkoutOrderEsewa = async (req, res) => {
+  const id = req.params.id;
+  const input = req.body;
+
+  try {
+    console.log("➡️ Checking out order with Esewa:", { id, input });
+    const result = await orderService.checkoutOrderEsewa(id, input);
+
+    res.json(result);
+  } catch (error) {
+    console.error("Esewa checkout error:", error);
+    res.status(error.statusCode || 500).json({ message: error.message });
+  }
+};
+
 const confirmOrder = async (req, res) => {
   const id = req.params.id;
   const input = req.body;
@@ -153,6 +168,7 @@ export {
   updateOrderStatus,
   deleteOrder,
   checkoutOrder,
+  checkoutOrderEsewa,
   confirmOrder,
   getOrderSummary,
 };

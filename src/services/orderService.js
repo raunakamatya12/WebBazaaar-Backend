@@ -5,6 +5,7 @@ import {
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import payViaKhalti from "../utils/khalti.js";
+import payViaEsewa from "../utils/esewa.js";
 import paymentService from "./paymentService.js";
 
 const getAllOrders = async (query) => {
@@ -101,6 +102,32 @@ const checkoutOrder = async (id, data) => {
   });
 };
 
+// Initiate Esewa payment
+const checkoutOrderEsewa = async (id, data) => {
+  const order = await Order.findById(id).populate("user", [
+    "name",
+    "email",
+    "phone",
+  ]);
+
+  if (!order) {
+    throw {
+      statusCode: 404,
+      message: "Order not found.",
+    };
+  }
+
+  // Initiate Esewa payment
+  return await payViaEsewa({
+    amount: order.totalPrice,
+    orderId: order.id,
+    orderName: order.orderNumber,
+    customerInfo: order.user,
+    returnUrl: data.returnUrl,
+    websiteUrl: data.websiteUrl,
+  });
+};
+
 const updateOrderStatus = async (id, status) => {
   return await Order.findByIdAndUpdate(
     id,
@@ -157,5 +184,6 @@ export default {
   updateOrderStatus,
   deleteOrder,
   checkoutOrder,
+  checkoutOrderEsewa,
   confirmOrder,
 };

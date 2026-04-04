@@ -1,22 +1,12 @@
-// function roleBasedAuth(role) {
-//   return (req, res, next) => {
-//     if (req.user.roles.includes(role)) return next();
-
-//     res.status(403).send("Access denied.");
-//   };
-// }
-
-// export default roleBasedAuth;
-
 // middlewares/roleBasedAuth.js
-function roleBasedAuth(requiredRole) {
+function roleBasedAuth(requiredRoles) {
   return (req, res, next) => {
     // Check if user exists (should be set by auth middleware)
     if (!req.user) {
       return res.status(401).json({ message: "User not authenticated." });
     }
 
-    console.log("Required role:", requiredRole); // Debug log
+    console.log("Required roles:", requiredRoles); // Debug log
     console.log("User roles:", req.user.roles); // Debug log
 
     // Check if user has roles array
@@ -26,10 +16,17 @@ function roleBasedAuth(requiredRole) {
         .json({ message: "Access denied. No roles assigned." });
     }
 
-    // Check if user has the required role
-    if (!req.user.roles.includes(requiredRole)) {
+    // Convert single role to array for consistent handling
+    const allowedRoles = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
+
+    // Check if user has any of the required roles
+    const hasRequiredRole = req.user.roles.some((role) => 
+      allowedRoles.includes(role)
+    );
+
+    if (!hasRequiredRole) {
       return res.status(403).json({
-        message: `Access denied. Required role: ${requiredRole}. User roles: ${req.user.roles.join(", ")}`,
+        message: `Access denied. Required roles: ${allowedRoles.join(", ")}. User roles: ${req.user.roles.join(", ")}`,
       });
     }
 

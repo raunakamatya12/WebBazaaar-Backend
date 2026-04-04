@@ -47,16 +47,32 @@ const getProductById = async (id) => {
 };
 
 const createProduct = async (data, files, userId) => {
-  const uploadedFiles = await uploadFile(files);
+  let uploadedFiles = [];
+  let description = data.description || "";
+  
+  // Only upload files if provided
+  if (files && files.length > 0) {
+    uploadedFiles = await uploadFile(files);
+  }
 
-  const geminiResponse = await promptGemini(data);
+  // Try to generate description with Gemini, but don't fail if it errors
+  try {
+    if (!description) {
+      const geminiResponse = await promptGemini(data);
+      description = geminiResponse;
+    }
+  } catch (error) {
+    console.warn("⚠️ Gemini description generation failed, using default:", error.message);
+    // Use a default description if Gemini fails
+    description = `${data.name} - ${data.brand} (${data.category})`;
+  }
 
   return await Product.create({
     ...data,
-    stock: data.stock || 0, // Default to 0 if not provided
-    description: geminiResponse,
+    stock: data.stock ? parseInt(data.stock) : 10,
+    description: description,
     createdBy: userId,
-    imageUrls: uploadedFiles?.map((item) => item?.url),
+    imageUrls: uploadedFiles?.map((item) => item?.url) || [],
   });
 };
 

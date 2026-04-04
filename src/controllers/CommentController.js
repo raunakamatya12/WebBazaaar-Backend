@@ -1,5 +1,6 @@
 import Sentiment from "sentiment";
 import Comment from "../models/Comment.js";
+import Order from "../models/Order.js";
 // import { positiveWords, negativeWords } from "../utils/sentimentWords.js";
 
 const sentiment = new Sentiment();
@@ -15,14 +16,33 @@ const sentiment = new Sentiment();
 
 //   return score;
 // }
-// ✅ Add new comment with sentiment analysis
+// ✅ Add new comment with sentiment analysis (only after purchase)
 export const addComment = async (req, res) => {
   try {
     const { productId, userId, text } = req.body;
+    const authUserId = req.user?.id; // From auth middleware
 
     // Validation check
     if (!productId || !userId || !text) {
       return res.status(400).json({ message: "Missing required fields." });
+    }
+
+    // Security: Verify user is commenting as themselves
+    if (authUserId && authUserId !== userId) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+
+    // Check if user has purchased and received this product
+    const deliveredOrder = await Order.findOne({
+      user: userId,
+      status: { $in: ["Delivered", "delivered"] },
+      "orderItems.product": productId,
+    }).lean();
+
+    if (!deliveredOrder) {
+      return res.status(403).json({
+        message: "You can only comment on products you have purchased and received.",
+      });
     }
 
     // Log for debugging

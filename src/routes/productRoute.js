@@ -98,13 +98,13 @@ router.get("/brand/:brand", getProductsByBrand);
 // Get product by ID - this should come after other specific routes
 router.get("/:id", getProductById);
 
-// Create product
-router.post("/", auth, roleBasedAuth(ROLE_MERCHANT), createProduct);
+// Create product - Allow both ADMIN and MERCHANT
+router.post("/", auth, roleBasedAuth([ROLE_ADMIN, ROLE_MERCHANT]), createProduct);
 
-// Update product
-router.put("/:id", auth, roleBasedAuth(ROLE_MERCHANT), updateProduct);
+// Update product - Allow both ADMIN and MERCHANT
+router.put("/:id", auth, roleBasedAuth([ROLE_ADMIN, ROLE_MERCHANT]), updateProduct);
 
-// Delete product
+// Delete product - Only ADMIN can delete
 router.delete("/:id", auth, roleBasedAuth(ROLE_ADMIN), deleteProduct);
 
 export default router;

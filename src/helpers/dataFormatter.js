@@ -28,7 +28,9 @@ export function formatProductData(data) {
     imageUrls: data.imageUrls,
     name: data.name,
     price: data.price,
+    stock: data.stock || 0,
     ratings,
+    ratingsCount: ratingsCount,
     averageRating: parseFloat(averageRating.toFixed(1)),
   };
 }

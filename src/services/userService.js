@@ -74,11 +74,16 @@ const getUserById = async (id) => {
 
 const uploadProfileImage = async (userId, file) => {
   const uploadedFiles = await uploadFile([file]);
+  const imageUrl = uploadedFiles[0]?.secure_url || uploadedFiles[0]?.url;
+
+  if (!imageUrl) {
+    throw new Error("Failed to get image URL from upload service");
+  }
 
   return await User.findByIdAndUpdate(
     userId,
     {
-      profileImageUrl: uploadedFiles[0]?.url,
+      profileImageUrl: imageUrl,
     },
     { new: true }
   );

@@ -6,6 +6,7 @@ import { ROLE_ADMIN } from "../constants/roles.js";
 import { getOrderSummary } from "../controllers/orderController.js";
 import {
   checkoutOrder,
+  checkoutOrderEsewa,
   confirmOrder,
   createOrder,
   deleteOrder,
@@ -56,6 +57,8 @@ router.post("/", auth, createOrder);
 router.put("/:id/status", auth, roleBasedAuth(ROLE_ADMIN), updateOrderStatus);
 
 router.put("/:id/checkout", auth, checkoutOrder);
+
+router.put("/:id/checkout/esewa", auth, checkoutOrderEsewa);
 
 router.put("/:id/confirm", auth, confirmOrder);
 

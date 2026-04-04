@@ -99,12 +99,17 @@ const uploadProfileImage = async (req, res) => {
   const file = req.file;
   const userId = req.user.id;
 
+  if (!file) {
+    return res.status(400).json({ message: "No image file provided" });
+  }
+
   try {
     const data = await userService.uploadProfileImage(userId, file);
 
     res.json(formatUserData(data));
   } catch (error) {
-    res.status(500).send(error.message);
+    console.error("Profile image upload error:", error);
+    res.status(500).json({ message: error.message || "Failed to upload profile image" });
   }
 };
 

@@ -416,17 +416,14 @@ const createProduct = async (req, res) => {
     console.log("📦 Body:", input);
     console.log("📁 Files:", files);
 
-    if (!files || files.length === 0) {
-      throw new Error("No files received — check FormData and multer setup");
-    }
-
-    if (!files[0].buffer) {
+    // Files are optional - can create product without images
+    if (files && files.length > 0 && !files[0].buffer) {
       throw new Error(
         "File buffer is missing. Multer memoryStorage may be misconfigured."
       );
     }
 
-    const data = await productService.createProduct(input, files, userId);
+    const data = await productService.createProduct(input, files || [], userId);
     res.json(data);
   } catch (error) {
     console.error("❌ createProduct error:", error);
@@ -585,7 +582,8 @@ const rateProduct = async (req, res) => {
   }
 };
 
-export const getPopularProducts = async (req, res) => {
+// Get popular products
+const getPopularProducts = async (req, res) => {
   try {
     const products = await Product.find().lean();
 
@@ -609,24 +607,6 @@ export const getPopularProducts = async (req, res) => {
     console.error("Error fetching popular products:", error);
     res.status(500).json({ error: "Internal server error" });
   }
-};
-
-export {
-  getAllProducts,
-  getProductById,
-  createProduct,
-  updateProduct,
-  deleteProduct,
-  getCategories,
-  getProductsByUser,
-  getBrands,
-  getProductsByCategory,
-  getProductsByBrand,
-  rateProduct,
-  searchProductsByName,
-  searchProducts,
-  getRecommendedProducts,
-  getProductAssociations,
 };
 
 // Collaborative Filtering: Get recommended products for current user
@@ -679,4 +659,23 @@ const getProductAssociations = async (req, res) => {
     console.error("Error getting product associations:", error);
     res.status(500).json({ error: "Failed to get associated products" });
   }
+};
+
+export {
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getCategories,
+  getProductsByUser,
+  getBrands,
+  getProductsByCategory,
+  getProductsByBrand,
+  rateProduct,
+  searchProductsByName,
+  searchProducts,
+  getPopularProducts,
+  getRecommendedProducts,
+  getProductAssociations,
 };
