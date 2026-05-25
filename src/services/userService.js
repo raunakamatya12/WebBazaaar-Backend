@@ -38,6 +38,7 @@ const updateUser = async (id, data) => {
     address: data.address,
     name: data.name,
     phone: data.phone,
+    profileImageUrl: data.profileImageUrl,
     roles: data.roles,
   };
 
