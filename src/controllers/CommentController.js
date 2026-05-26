@@ -101,7 +101,7 @@ export const getCommentsByProduct = async (req, res) => {
       return res.status(400).json({ message: "Product ID required" });
 
     const comments = await Comment.find({ productId })
-      .populate("userId", "name") // Populate only the name field
+      .populate("userId", "name profileImageUrl")
       .sort({ sentimentScore: -1, createdAt: -1 });
 
     res.status(200).json(comments);

@@ -2,6 +2,56 @@ import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 
 class AprioriService {
+  getFallbackKeywords(product) {
+    const category = String(product?.category || "").toLowerCase();
+
+    if (category.includes("laptop")) {
+      return ["mouse", "keyboard", "headphones", "headset", "charger", "bag", "sleeve"];
+    }
+
+    if (category.includes("smartphone")) {
+      return ["case", "cover", "charger", "earbuds", "headphones", "screen protector"];
+    }
+
+    if (category.includes("headphones") || category.includes("audio")) {
+      return ["charger", "case", "adapter", "speaker"];
+    }
+
+    return [];
+  }
+
+  async getAccessoryFallbackProducts(productId, limit = 5) {
+    const product = await Product.findById(productId);
+    if (!product) return [];
+
+    const keywords = this.getFallbackKeywords(product);
+    if (keywords.length === 0) return [];
+
+    const keywordQueries = keywords.map((keyword) => ({
+      name: { $regex: keyword, $options: "i" },
+    }));
+
+    const products = await Product.find({
+      _id: { $ne: productId },
+      $or: keywordQueries,
+    }).limit(limit * 2);
+
+    const scoredProducts = products
+      .map((item) => {
+        const haystack = `${item.name || ""} ${item.category || ""}`.toLowerCase();
+        const score = keywords.reduce((total, keyword, index) => {
+          return haystack.includes(keyword) ? total + (keywords.length - index) : total;
+        }, 0);
+
+        return { item, score };
+      })
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map(({ item }) => item);
+
+    return scoredProducts;
+  }
   
   // Generate frequent itemsets using Apriori algorithm
   async generateFrequentItemsets(minSupport = 0.2) {
@@ -158,16 +208,7 @@ class AprioriService {
     }
 
     if (associatedProductIds.size === 0) {
-      // Fallback: products in same category
-      const product = await Product.findById(productId);
-      if (!product) return [];
-
-      const similarProducts = await Product.find({
-        _id: { $ne: productId },
-        category: product.category
-      }).limit(limit);
-
-      return similarProducts;
+      return this.getAccessoryFallbackProducts(productId, limit);
     }
 
     const productIds = Array.from(associatedProductIds).slice(0, limit);
@@ -175,7 +216,9 @@ class AprioriService {
       _id: { $in: productIds }
     });
 
-    return products;
+    return productIds
+      .map(id => products.find(product => String(product._id) === String(id)))
+      .filter(Boolean);
   }
 
   // Get frequently bought together products
@@ -200,7 +243,7 @@ class AprioriService {
     ]);
 
     if (orders.length === 0) {
-      return [];
+      return this.getAccessoryFallbackProducts(productId, limit);
     }
 
     const productCounts = {};
@@ -223,7 +266,23 @@ class AprioriService {
       _id: { $in: topProducts }
     });
 
-    return products;
+    const rankedProducts = topProducts
+      .map(id => products.find(product => String(product._id) === String(id)))
+      .filter(Boolean);
+
+    const fallbackProducts = await this.getAccessoryFallbackProducts(productId, limit);
+    const mergedProducts = [];
+    const seenIds = new Set();
+
+    [...fallbackProducts, ...rankedProducts].forEach((product) => {
+      const productIdStr = String(product._id);
+      if (!seenIds.has(productIdStr)) {
+        seenIds.add(productIdStr);
+        mergedProducts.push(product);
+      }
+    });
+
+    return mergedProducts.slice(0, limit);
   }
 }
 
