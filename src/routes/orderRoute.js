@@ -52,7 +52,19 @@ router.get("/user/:userId", auth, getOrdersByUser);
 
 router.get("/:id", auth, getOrderById);
 
-router.post("/", auth, createOrder);
+router.post(
+  "/",
+  auth,
+  (req, res, next) => {
+    // Prevent admins from placing orders
+    if (req.user && Array.isArray(req.user.roles) && req.user.roles.includes(ROLE_ADMIN)) {
+      return res.status(403).json({ message: "Access denied. Admins cannot place orders." });
+    }
+
+    next();
+  },
+  createOrder
+);
 
 router.put("/:id/status", auth, roleBasedAuth(ROLE_ADMIN), updateOrderStatus);
 

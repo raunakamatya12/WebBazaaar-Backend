@@ -25,27 +25,35 @@ class AprioriService {
     if (!product) return [];
 
     const keywords = this.getFallbackKeywords(product);
-    if (keywords.length === 0) return [];
 
-    const keywordQueries = keywords.map((keyword) => ({
-      name: { $regex: keyword, $options: "i" },
-    }));
+    const baseCandidates = await Product.find({ _id: { $ne: productId } })
+      .sort({ createdAt: -1 })
+      .limit(limit * 10);
 
-    const products = await Product.find({
-      _id: { $ne: productId },
-      $or: keywordQueries,
-    }).limit(limit * 2);
+    const currentCategory = String(product.category || "").toLowerCase();
+    const currentBrand = String(product.brand || "").toLowerCase();
 
-    const scoredProducts = products
+    const scoredProducts = baseCandidates
       .map((item) => {
-        const haystack = `${item.name || ""} ${item.category || ""}`.toLowerCase();
-        const score = keywords.reduce((total, keyword, index) => {
-          return haystack.includes(keyword) ? total + (keywords.length - index) : total;
-        }, 0);
+        const itemCategory = String(item.category || "").toLowerCase();
+        const itemBrand = String(item.brand || "").toLowerCase();
+        const haystack = `${item.name || ""} ${item.category || ""} ${item.brand || ""}`.toLowerCase();
+
+        let score = 0;
+
+        if (currentCategory && itemCategory === currentCategory) score += 100;
+        if (currentBrand && itemBrand && itemBrand === currentBrand) score += 30;
+
+        if (keywords.length > 0) {
+          score += keywords.reduce((total, keyword, index) => {
+            return haystack.includes(keyword)
+              ? total + (keywords.length - index) * 10
+              : total;
+          }, 0);
+        }
 
         return { item, score };
       })
-      .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
       .map(({ item }) => item);
